@@ -1,0 +1,44 @@
+#define BLYNK_TEMPLATE_ID "TMPL37IE37t47"
+#define BLYNK_TEMPLATE_NAME "IoT Internship Project"
+#define BLYNK_AUTH_TOKEN "_d9_9nOKQq13LoLt5LA0QjTI_LPeEWYT"
+
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+#include <DHT.h>
+#include <ESP32Servo.h>
+
+#define DHTPIN 15
+#define DHTTYPE DHT22
+#define LED_PIN 2
+#define SERVO_PIN 18
+
+DHT dht(DHTPIN, DHTTYPE);
+Servo myservo;
+
+char ssid[] = "Wokwi-GUEST";
+char pass[] = "";
+
+BLYNK_WRITE(V0) {
+  digitalWrite(LED_PIN, param.asInt());
+}
+
+BLYNK_WRITE(V1) {
+  myservo.write(param.asInt());
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  myservo.attach(SERVO_PIN);
+  dht.begin();
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+  float temp = dht.readTemperature();
+  float hum = dht.readHumidity();
+  Blynk.virtualWrite(V2, temp);
+  Blynk.virtualWrite(V3, hum);
+  delay(1000);
+}
